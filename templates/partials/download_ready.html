@@ -1,0 +1,51 @@
+<!-- templates/partials/download_ready.html -->
+
+<div class="glass-effect rounded-[2rem] p-8 border border-emerald-500/30 bg-emerald-500/5 w-full animate-fade-in" 
+     id="download-ready-{{ task.task_id }}">
+    
+    <div class="flex flex-col md:flex-row items-center gap-8">
+        <div class="relative">
+            <div class="w-20 h-20 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.4)] rotate-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <div class="absolute -top-2 -right-2 w-6 h-6 bg-white rounded-full flex items-center justify-center animate-bounce">
+                <span class="text-xs">✨</span>
+            </div>
+        </div>
+
+        <div class="flex-1 text-center md:text-left">
+            <h3 class="text-2xl font-black text-white uppercase tracking-tighter mb-2">Prêt à l'extraction !</h3>
+            <p class="text-gray-400 text-sm mb-4">
+                Votre fichier <span class="text-emerald-400 font-bold">"{{ task.title|truncatechars:40 }}"</span> a été traité avec succès et est prêt à être sauvegardé.
+            </p>
+            
+            <div class="flex flex-wrap gap-4 justify-center md:justify-start">
+                <div class="px-3 py-1 bg-white/5 rounded-lg border border-white/10 text-[10px] font-mono text-gray-400 uppercase">
+                    Format: {{ task.format_type }}
+                </div>
+                <div class="px-3 py-1 bg-white/5 rounded-lg border border-white/10 text-[10px] font-mono text-gray-400 uppercase">
+                    Taille: {{ task.file_size|filesizeformat }}
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full md:w-auto">
+            <a href="{{ task.file_path.url }}" 
+               download="{{ task.title }}"
+               class="btn btn-primary btn-lg w-full md:w-auto rounded-2xl px-10 border-none bg-gradient-to-r from-emerald-500 to-teal-600 hover:scale-105 transition-all shadow-[0_10px_20px_rgba(16,185,129,0.2)]">
+                <span class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Télécharger
+                </span>
+            </a>
+            
+            <p class="text-[9px] text-center text-gray-500 mt-4 uppercase tracking-widest">
+                Lien valide pendant 1 heure
+            </p>
+        </div>
+    </div>
+</div>

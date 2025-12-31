@@ -1,0 +1,11 @@
+<!-- templates/partials/error.html -->
+<div class="glass-effect rounded-[2rem] p-6 border border-red-500/30 bg-red-500/5 animate-shake">
+    <div class="flex items-center gap-4">
+        <span class="text-2xl">⚠️</span>
+        <div class="flex-1">
+            <h4 class="font-black text-white text-sm uppercase">Une erreur est survenue</h4>
+            <p class="text-xs text-red-400 opacity-80">{{ error }}</p>
+        </div>
+        <button onclick="window.location.reload()" class="btn btn-ghost btn-xs text-white underline">Réessayer</button>
+    </div>
+</div>

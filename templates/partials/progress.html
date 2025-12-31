@@ -1,0 +1,48 @@
+<!-- templates/partials/progress.html -->
+
+
+     <!-- /* LOGIQUE TECHNIQUE : Le Polling global 
+        - hx-get : On interroge l'état de la tâche.
+        - hx-trigger : Toutes les 2 secondes.
+        - hx-target : IMPORTANT. Si tu veux que TOUT le bloc change (passer de "En cours" à "Prêt"), 
+          il est préférable de cibler 'this' et d'utiliser 'outerHTML'.
+     */
+  -->
+<div class="glass-effect rounded-[2rem] p-8 border border-white/10 animate-fade-in"
+  
+     hx-get="{% url 'api:check-progress' task.task_id %}" 
+     hx-trigger="every 2s"
+     hx-target="this"
+     hx-swap="outerHTML">
+    
+    <div class="flex flex-col items-center text-center space-y-4">
+        <div class="relative">
+            <span class="loading loading-ring loading-lg text-primary scale-150"></span>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                </svg>
+            </div>
+        </div>
+
+        <h3 class="text-xl font-black text-white tracking-tight uppercase">Préparation de votre fichier</h3>
+        
+        <div id="progress-status" class="w-full max-w-md">
+            <div class="flex flex-col items-center gap-2">
+                <div class="flex justify-between w-full px-1">
+                    <span class="text-[10px] font-mono opacity-50 uppercase tracking-widest">Initialisation...</span>
+                    <span class="text-[10px] font-mono text-primary font-bold">{{ task.progress }}%</span>
+                </div>
+                
+                <div class="w-full bg-white/5 h-3 rounded-full overflow-hidden border border-white/5 p-0.5">
+                    <div class="bg-primary h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(139,92,246,0.3)]"
+                         style="width: {{ task.progress }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-[10px] text-gray-500 italic mt-4 uppercase tracking-tighter">
+            Veuillez ne pas fermer cette fenêtre. Le traitement s'effectue sur nos serveurs haute performance.
+        </p>
+    </div>
+</div>

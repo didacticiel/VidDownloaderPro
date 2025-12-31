@@ -1,0 +1,64 @@
+<!-- templates/partials/download_progress.html -->
+ <!-- LOGIQUE TECHNIQUE : Polling HTMX
+        1. hx-get : Appelle l'API de vérification toutes les 2 secondes.
+        2. hx-trigger : Déclenche la requête automatiquement.
+        3. hx-target : Remplace ce bloc précis par le nouveau contenu (soit la barre mise à jour, soit le lien final).
+        4. hx-swap : 'outerHTML' remplace l'intégralité du div pour éviter les duplications.
+     -->
+<div class="glass-effect rounded-[2rem] p-8 border border-white/10 w-full animate-fade-in" 
+     id="progress-container-{{ task_id }}"
+     
+
+     hx-get="{% url 'api:check-progress' task_id %}"
+     hx-trigger="every 2s"
+     hx-target="this"
+     hx-swap="outerHTML">
+
+    <div class="flex flex-col w-full gap-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_10px_rgba(139,92,246,0.5)]"></div>
+                <span class="font-black text-white uppercase tracking-tighter text-lg">
+                    {% if status == 'processing' %}Extraction en cours...{% else %}Initialisation...{% endif %}
+                </span>
+            </div>
+            <span class="text-[10px] font-mono text-gray-500 uppercase tracking-widest">ID: {{ task_id|truncatechars:8 }}</span>
+        </div>
+
+        <div class="relative w-full bg-white/5 rounded-full h-6 overflow-hidden border border-white/5 p-1">
+            <div class="h-full bg-gradient-to-r from-primary via-purple-500 to-primary bg-[length:200%_auto] animate-[gradient_4s_linear_infinite] rounded-full transition-all duration-700 flex items-center justify-end pr-4 text-[10px] text-white font-black"
+                 style="width: {{ progress }}%">
+                 {{ progress }}%
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center">
+            <p class="text-xs text-gray-400 italic">
+                {% if progress < 30 %}
+                    Connexion aux serveurs de la plateforme...
+                {% elif progress < 70 %}
+                    Récupération des paquets de données...
+                {% else %}
+                    Finalisation et conversion du fichier...
+                {% endif %}
+            </p>
+            
+            <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-primary uppercase animate-pulse">Live</span>
+                <svg class="animate-spin h-3 w-3 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* LOGIQUE VISUELLE : Animation du gradient de la barre */
+    @keyframes gradient { 
+        0% { background-position: 0% 50%; } 
+        50% { background-position: 100% 50%; } 
+        100% { background-position: 0% 50%; } 
+    }
+</style>

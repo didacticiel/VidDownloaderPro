@@ -1,0 +1,121 @@
+version: '3.8'
+
+networks:
+  traefik-public:
+    external: true
+  internal:
+    driver: bridge
+
+services:
+
+  # ========================================
+  # TRAEFIK – Le Point d'entrée Pro
+  # ========================================
+  traefik:
+    image: traefik:v3.6
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedByDefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--api.dashboard=true"
+    ports:
+      - "80:80"
+      - "8080:8080" # Dashboard Traefik
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - traefik-public
+
+  # ========================================
+  # DJANGO APP (Web & API HTMX)
+  # ========================================
+  web:
+    build: .
+    image: ${DOCKERHUB_USERNAME:-abdoul}/viddownloader-pro:latest
+    env_file: .env
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - .:/app
+      - media_volume:/app/media
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.viddl.rule=HostRegexp(`{host:.+}`)"
+      - "traefik.http.routers.viddl.entrypoints=web"
+      - "traefik.http.services.viddl.loadbalancer.server.port=8000"
+    networks:
+      - traefik-public
+      - internal
+
+  # ========================================
+  # CELERY WORKER (Le moteur yt-dlp/FFmpeg)
+  # ========================================
+  worker:
+    build: .
+    command: celery -A src worker -l info
+    env_file: .env
+    volumes:
+      - .:/app
+      - media_volume:/app/media
+    depends_on:
+      - redis
+      - db
+    networks:
+      - internal
+
+  # ========================================
+  # CELERY BEAT (Le Scheduler de nettoyage)
+  # ========================================
+  beat:
+    build: .
+    command: celery -A src beat -l info
+    env_file: .env
+    depends_on:
+      - redis
+      - db
+    networks:
+      - internal
+
+  # ========================================
+  # REDIS (Broker & Cache)
+  # ========================================
+  redis:
+    image: redis:7-alpine
+    networks:
+      - internal
+
+  # ========================================
+  # POSTGRES (Base de données)
+  # ========================================
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=${DATABASE_NAME}
+      - POSTGRES_USER=${DATABASE_USER}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+
+  # ========================================
+  # OBSERVABILITÉ (Prometheus & Grafana)
+  # ========================================
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - internal
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    networks:
+      - internal
+
+volumes:
+  postgres_data:
+  media_volume: # Crucial pour partager les vidéos entre Web et Worker
